@@ -2,7 +2,7 @@
   // Local development stack. Ports are 553xx so it can run next to other Supabase projects.
   // Hosted settings are made in the dashboard: see README.md and docs/email.md.
   "$schema": "https://supabase.com/schemas/config/v1.json",
-  "project_id": "postmarked",
+  "project_id": "straypost",
   "api": {
     "enabled": true,
     "port": 55321,

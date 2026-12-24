@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Tests run against a production build under a sub-path, like GitHub Pages, with
+// Tests run against a production build at the root, like the live site, with
 // generated panoramas and the local Supabase stack ("npx supabase start").
-const url = 'http://localhost:4174/postmarked/'
+const url = 'http://localhost:4174/'
 const gl = { launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } }
 
 export default defineConfig({
@@ -21,7 +21,7 @@ export default defineConfig({
     url,
     reuseExistingServer: false,
     env: {
-      VITE_BASE: '/postmarked/',
+      VITE_BASE: '/',
       VITE_IMAGERY: 'fixture',
       VITE_SUPABASE_URL: 'http://127.0.0.1:55321',
       // The CLI's fixed key for local stacks. It opens nothing outside this computer.

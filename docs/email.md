@@ -15,7 +15,7 @@ No, but it helps. Without a domain, Brevo replaces your sender address with one 
    | Field | Value |
    | --- | --- |
    | Sender email | the sender from step 1 |
-   | Sender name | Postmarked |
+   | Sender name | Straypost |
    | Host | `smtp-relay.brevo.com` |
    | Port | `587` |
    | Username | the SMTP login from step 2 (not your account email) |

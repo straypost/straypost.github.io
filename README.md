@@ -1,4 +1,6 @@
-# Postmarked
+# Straypost
+
+Play at <https://straypost.github.io/>.
 
 A street-photo geography game. Every location is a lost postcard with a smudged address: look around a 360° photo, work out where it was sent from, and stamp the map.
 
@@ -54,7 +56,7 @@ The last two need the local Supabase stack. Expected distances and scores come f
    ```
 
    Create `supabase/functions/.env` first, with one line: `MAPILLARY_TOKEN=` and the client token. The server uses it to check whether a photo is really gone. Without it, broken photos in Daily Post and Chain Letter are never replaced. The file is ignored by git.
-3. **Authentication > URL Configuration**: set the Site URL to `https://USER.github.io/REPO/` (with the final slash). Add that same address and `http://localhost:5173/**` as redirect URLs.
+3. **Authentication > URL Configuration**: set the Site URL to `https://straypost.github.io/` (with the final slash). Add that same address and `http://localhost:5173/**` as redirect URLs.
 4. **Authentication > Sign In / Providers > Email**: keep "Confirm email" on, set the minimum password length to 8.
 5. Set up email: [docs/email.md](docs/email.md). Until then only members of your Supabase team can sign up.
 
@@ -80,7 +82,7 @@ Free GitHub accounts can only use Pages from a **public** repository.
 1. Push this folder to a repository on the `main` branch.
 2. **Settings > Pages > Source**: GitHub Actions.
 3. **Settings > Secrets and variables > Actions > Variables**: add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_MAPILLARY_TOKEN`. They are public values that end up in the page.
-4. Push, or run "Test and deploy" by hand. It runs every test before it publishes. The site's sub-path comes from the repository name.
+4. Push, or run "Test and deploy" by hand. It runs every test before it publishes. This repository is served from the root of `straypost.github.io`. In a repository with another name, the workflow uses `/<repo>/` instead.
 
 Changes to the database or Edge Functions are not deployed by GitHub. Run `npx supabase db push` or `npx supabase functions deploy` yourself.
 

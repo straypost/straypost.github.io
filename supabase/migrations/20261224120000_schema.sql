@@ -1,4 +1,4 @@
--- Postmarked schema.
+-- Straypost schema.
 -- Rule of thumb: the browser may read its own rows and edit its own display name.
 -- Everything about playing goes through the "game" Edge Function, which uses service_role.
 
