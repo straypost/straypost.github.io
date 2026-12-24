@@ -49,6 +49,7 @@ function Round({ game, setGame, showing, setShowing }: {
   const [readyId, setReadyId] = useState<string | null>(null)
   const [failedId, setFailedId] = useState<string | null>(null)
   const [retry, setRetry] = useState(0)
+  const [mapReady, setMapReady] = useState(false)
   const pano = useRef<PanoramaHandle>(null)
   const panel = useRef<HTMLDivElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
@@ -116,9 +117,13 @@ function Round({ game, setGame, showing, setShowing }: {
     return () => removeEventListener('keydown', onKey)
   }, [showing])
   useEffect(() => {
-    if (mapOpen && focusMap.current) panel.current?.querySelector<HTMLElement>('canvas')?.focus()
+    if (!mapOpen) focusMap.current = false
+    // The map may still be loading when it is opened. Then the focus follows once it exists.
+    const canvas = panel.current?.querySelector<HTMLElement>('canvas')
+    if (!focusMap.current || !canvas) return
+    canvas.focus()
     focusMap.current = false
-  }, [mapOpen])
+  }, [mapOpen, mapReady])
 
   const hover = matchMedia('(hover: hover)').matches
   const loading = open && readyId !== open.imageId && failedId !== open.imageId
@@ -177,7 +182,7 @@ function Round({ game, setGame, showing, setShowing }: {
       >
         <div className="mapfold-sheet">
           <Suspense fallback={<p className="map-note">Unfolding the map</p>}>
-            <GuessMap stamp={showing?.guess ?? stamp} onStamp={setStamp} answer={showing?.answer ?? null} round={position} />
+            <GuessMap stamp={showing?.guess ?? stamp} onStamp={setStamp} answer={showing?.answer ?? null} round={position} onReady={setMapReady} />
           </Suspense>
           {!mapOpen && !showing && (
             <button className="mapfold-open" onClick={() => { focusMap.current = true; setMapOpen(true) }}><Icon name="map" />Open the map</button>

@@ -15,6 +15,7 @@ interface Props {
   answer: Point | null
   /** Changes when a new round begins, which resets the view. */
   round: number
+  onReady: (ready: boolean) => void
 }
 
 const element = (kind: 'guess' | 'answer') => {
@@ -43,7 +44,7 @@ function arc(a: Point, b: Point): [number, number][] {
   return out
 }
 
-export default function GuessMap({ stamp, onStamp, answer, round }: Props) {
+export default function GuessMap({ stamp, onStamp, answer, round, onReady }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibre | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -83,6 +84,8 @@ export default function GuessMap({ stamp, onStamp, answer, round }: Props) {
     })
     return () => { map.current = null; m.remove() }
   }, [attempt])
+
+  useEffect(() => onReady(state === 'ready'), [state])
 
   // The guess stamp
   useEffect(() => {

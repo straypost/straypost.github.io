@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { stamp, playSet } from './helpers.ts'
+import { playSet, roundReady, stamp } from './helpers.ts'
 
 test('a guest plays a full practice set', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -39,8 +39,7 @@ test('the whole round works from the keyboard', async ({ page }) => {
   await page.goto('')
   await page.getByRole('button', { name: 'Grab five cards' }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByText('Developing the photo')).toBeHidden({ timeout: 40_000 })
-  await expect(page.getByText('Unfolding the map')).toBeHidden({ timeout: 40_000 })
+  // On purpose without waiting for the map: opening it early must not lose the focus.
   await page.getByRole('button', { name: 'Open the map' }).focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('.guessmap canvas')).toBeFocused()
@@ -56,7 +55,7 @@ test('the whole round works from the keyboard', async ({ page }) => {
 test('during play no link gives the photo away', async ({ page }) => {
   await page.goto('')
   await page.getByRole('button', { name: 'Grab five cards' }).click()
-  await expect(page.getByText('Developing the photo')).toBeHidden({ timeout: 40_000 })
+  await roundReady(page)
   await expect(page.locator('.pano-credit')).toContainText('Photo by')
   await expect(page.locator('a[href*="pKey"]')).toHaveCount(0)
   await stamp(page)

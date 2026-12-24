@@ -5,14 +5,21 @@ export const person = (prefix: string) => {
   const id = Math.random().toString(36).slice(2, 9)
   return { name: `${prefix} ${id}`, email: `${prefix.toLowerCase()}-${id}@example.com` }
 }
-/** Waits for the photo, then stamps the map at a spot given as fractions of its size. */
-export async function stamp(page: Page, x = 0.55, y = 0.45) {
+/** The photo and the map are both there. Checks that they exist before checking for loading texts. */
+export async function roundReady(page: Page) {
+  await expect(page.locator('.pano canvas').first()).toBeAttached({ timeout: 40_000 })
+  await expect(page.locator('.guessmap canvas')).toBeAttached({ timeout: 40_000 })
   await expect(page.getByText('Developing the photo')).toBeHidden({ timeout: 40_000 })
   await expect(page.getByText('Unfolding the map')).toBeHidden({ timeout: 40_000 })
-  const open = page.getByRole('button', { name: 'Open the map' })
-  if (await open.isVisible()) await open.click()
+}
+/** Waits for the photo, then stamps the map at a spot given as fractions of its size. */
+export async function stamp(page: Page, x = 0.55, y = 0.45) {
+  await roundReady(page)
+  // Moving the mouse there may already open the map, and then the button is gone.
+  const opened = page.locator('.mapfold.is-open')
+  if (!(await opened.isVisible())) await page.getByRole('button', { name: 'Open the map' }).click({ timeout: 3000 }).catch(() => {})
+  await expect(opened).toBeVisible()
   const map = page.locator('.guessmap-canvas')
-  await expect.poll(async () => (await map.boundingBox())!.height).toBeGreaterThan(200)
   await page.waitForTimeout(350) // the unfold animation
   const box = (await map.boundingBox())!
   await page.mouse.click(box.x + box.width * x, box.y + box.height * y)
