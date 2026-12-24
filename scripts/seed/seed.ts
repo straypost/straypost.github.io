@@ -19,7 +19,7 @@ const { values: arg } = parseArgs({ options: {
 } })
 const [target, wantCountries, cap, perCountry, rate] = [arg.target, arg.countries, arg.cap, arg.boxes, arg.rate].map(Number) as [number, number, number, number, number]
 const PER_BOX = 2
-const WORKERS = 12
+const WORKERS = 30
 
 export interface Location { image_id: string; lat: number; lng: number; country_code: string; country: string; continent: string; captured_at: string | null; kind: Box['kind'] }
 
