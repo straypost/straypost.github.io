@@ -10,6 +10,7 @@ No, but it helps. Without a domain, Brevo replaces your sender address with one 
 
 1. Create an account at <https://www.brevo.com/>. In **Senders, domains & dedicated IPs**, add a sender with your own email address and type in the 6-digit code they send you.
 2. Open **SMTP & API**, tab **SMTP**. Note the login, and generate an SMTP key. Brevo may ask you to activate sending for a new account first.
+   Then open **Settings > Security > Authorized IPs** and make sure blocking is **deactivated for SMTP keys**. Supabase sends from changing addresses, and with blocking on, every sign-up fails with `525 5.7.1 Unauthorized IP address`.
 3. In Supabase, open **Authentication > Emails > SMTP Settings**, turn on custom SMTP and fill in:
 
    | Field | Value |
@@ -35,3 +36,7 @@ No, but it helps. Without a domain, Brevo replaces your sender address with one 
 6. Sign up on the site with a second address and open the link on your phone. That tests both delivery and the template, because the default Supabase links only work in the browser that asked for them.
 
 After changing the name in `config/app.json`, run `npm run emails` and paste the templates again.
+
+## When sign-up fails
+
+Run `npx supabase logs --remote --service auth --since 1h` and look for `error` on `/signup`. That is the mail provider's own answer.

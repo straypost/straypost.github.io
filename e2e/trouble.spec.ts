@@ -50,3 +50,17 @@ test('unknown pages, games and chains explain themselves', async ({ page }) => {
   await expect(page.getByText(/expired or was already used/)).toBeVisible()
   expect(page.url()).not.toContain('token_hash')
 })
+
+test('a sign-up that fails on the server does not blame the connection', async ({ page, context }) => {
+  await page.route('**/auth/v1/signup*', (route) => route.fulfill({ status: 500, json: { code: 'unexpected_failure', message: 'Error sending confirmation email' } }))
+  await page.goto('#/sign-up')
+  await page.getByLabel('Display name').fill('Someone')
+  await page.getByLabel('Email').fill('someone@example.com')
+  await page.getByLabel('Password').fill('correct-horse-9')
+  await page.getByRole('button', { name: 'Open account' }).click()
+  await expect(page.getByText(/went wrong on our side/)).toBeVisible()
+  await page.unroute('**/auth/v1/signup*')
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Open account' }).click()
+  await expect(page.getByText('No connection. Check it and try again.')).toBeVisible()
+})

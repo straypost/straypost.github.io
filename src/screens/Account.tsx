@@ -23,7 +23,11 @@ function authMessage(error: AuthError): string {
     case 'over_request_rate_limit': return 'Too many attempts. Wait a few minutes, then try again.'
     case 'email_address_not_authorized': return 'The site owner has not finished setting up email, so we cannot send to this address yet.'
   }
-  return error.name === 'AuthRetryableFetchError' ? 'No connection. Check it and try again.' : 'That did not work. Try again in a moment.'
+  if (error.name === 'AuthRetryableFetchError') {
+    // Supabase uses this name for its own 5xx errors too. Only status 0 means that nothing answered.
+    return error.status ? 'Something went wrong on our side, not yours. Try again later.' : 'No connection. Check it and try again.'
+  }
+  return 'That did not work. Try again in a moment.'
 }
 
 function Field({ label, hint, ...input }: { label: string; hint?: string } & ComponentProps<'input'>) {
