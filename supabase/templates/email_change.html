@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#d5e1e6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#d5e1e6;padding:32px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fbfcfa;">
+<tr><td style="font-size:0;line-height:0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td height="10" bgcolor="#c62f2d"></td><td height="10" bgcolor="#fbfcfa"></td><td height="10" bgcolor="#23509a"></td><td height="10" bgcolor="#fbfcfa"></td><td height="10" bgcolor="#c62f2d"></td><td height="10" bgcolor="#fbfcfa"></td><td height="10" bgcolor="#23509a"></td><td height="10" bgcolor="#fbfcfa"></td><td height="10" bgcolor="#c62f2d"></td><td height="10" bgcolor="#fbfcfa"></td><td height="10" bgcolor="#23509a"></td><td height="10" bgcolor="#fbfcfa"></td><td height="10" bgcolor="#c62f2d"></td><td height="10" bgcolor="#fbfcfa"></td><td height="10" bgcolor="#23509a"></td><td height="10" bgcolor="#fbfcfa"></td>
+</tr></table>
+</td></tr>
+<tr><td style="padding:32px 32px 28px;font-family:Georgia,'Times New Roman',serif;color:#14233a;">
+<p style="margin:0 0 24px;font:bold 15px Arial,Helvetica,sans-serif;color:#23509a;">Postmarked</p>
+<h1 style="margin:0 0 12px;font:bold 26px/1.2 Arial,Helvetica,sans-serif;">Confirm your change of address</h1>
+<p style="margin:0 0 24px;font-size:17px;line-height:1.55;">Your Postmarked account is moving to {{ .NewEmail }}. To protect the account, the link has to be opened from both the old and the new inbox.</p>
+<p style="margin:0 0 28px;"><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email_change" style="display:inline-block;padding:13px 22px;background:#14233a;color:#ffffff;font:bold 16px Arial,Helvetica,sans-serif;text-decoration:none;">Confirm the change</a></p>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#4a5a70;">If you did not ask for this, do not open the link, and change your password.</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

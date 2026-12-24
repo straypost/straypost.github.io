@@ -1,0 +1,42 @@
+{
+  "name": "postmarked",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:db": "supabase test db",
+    "test:e2e": "playwright test",
+    "check:functions": "deno check supabase/functions/*/index.ts",
+    "emails": "node scripts/build-emails.ts",
+    "seed": "node --env-file-if-exists=.env.seed scripts/seed/seed.ts",
+    "seed:upload": "node --env-file-if-exists=.env.seed scripts/seed/upload.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/anybody": "^5.3.1",
+    "@fontsource/averia-serif-libre": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "mapillary-js": "^4.1.2",
+    "maplibre-gl": "^6.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "supabase": "^3.8.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

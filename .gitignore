@@ -1,0 +1,16 @@
+node_modules
+dist
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+# The answer pool must never reach the repository.
+.seed
+supabase/.temp
+supabase/.branches
+supabase/functions/.env
+test-results
+playwright-report
+screenshots
+dist-e2e

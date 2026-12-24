@@ -1,0 +1,87 @@
+import { expect, test } from '@playwright/test'
+import { mailLink, PASSWORD, person, playSet, signUp } from './helpers.ts'
+
+test('sign up, confirm and finish the Daily Post', async ({ page }) => {
+  const who = person('Daily')
+  await signUp(page, who)
+  await page.getByRole('button', { name: 'Open today’s post' }).click()
+  await playSet(page)
+  await expect(page.locator('.board .you')).toContainText(who.name)
+  await page.goto('#/daily')
+  await expect(page.getByRole('link', { name: /See your cards/ })).toBeVisible()
+  await expect(page.locator('.slip dd').first()).toHaveText('1')
+  await expect(page.locator('body')).not.toContainText(who.email)
+})
+
+test('a guest set becomes a chain letter that a friend plays', async ({ page, browser }) => {
+  test.setTimeout(150_000)
+  await page.goto('')
+  await page.getByRole('button', { name: 'Grab five cards' }).click()
+  await playSet(page)
+  const countries = await page.locator('.stack h2').allInnerTexts()
+  await page.getByRole('button', { name: 'Sign in to send as a chain letter' }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  const sender = person('Sender')
+  await signUp(page, sender)
+  await page.getByRole('button', { name: 'Send as a chain letter' }).click()
+  const slug = await page.waitForResponse((r) => r.request().postData()?.includes('"share"') ?? false).then(async (r) => (await r.json()).slug as string)
+
+  const other = await browser.newContext()
+  const friend = await other.newPage()
+  await friend.goto(new URL(`#/chain/${slug}`, page.url()).href)
+  await expect(friend.getByText(sender.name).first()).toBeVisible()
+  await friend.getByRole('button', { name: 'Sign in to play these five' }).click()
+  await expect(friend.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await signUp(friend, person('Friend'))
+  await friend.getByRole('button', { name: 'Play these five' }).click()
+  await playSet(friend)
+  expect(await friend.locator('.stack h2').allInnerTexts()).toEqual(countries)
+  await expect(friend.locator('.board tbody tr')).toHaveCount(2)
+  await other.close()
+})
+
+test('password reset, change of email, change of password and deletion', async ({ page, browser }) => {
+  const who = person('Mover')
+  await signUp(page, who)
+
+  // The reset link is opened in a different browser, which the default PKCE links cannot do.
+  await page.goto('#/forgot')
+  await page.getByLabel('Email').fill(who.email)
+  await page.getByRole('button', { name: 'Send a reset link' }).click()
+  const elsewhere = await browser.newContext()
+  const phone = await elsewhere.newPage()
+  await phone.goto(await mailLink(who.email, 'Choose a new password'))
+  await phone.getByLabel('New password').fill('second-horse-10')
+  await phone.getByRole('button', { name: 'Save password' }).click()
+  await expect(phone.getByRole('heading', { name: 'Settings' })).toBeVisible()
+
+  // Change of email needs both inboxes.
+  const moved = `new-${who.email}`
+  await phone.getByLabel('New email').fill(moved)
+  await phone.getByRole('button', { name: 'Change email' }).click()
+  await expect(phone.getByText(/Open both to finish/)).toBeVisible()
+  await phone.goto(await mailLink(who.email, 'Confirm your change of address'))
+  await expect(phone.getByText(/One down/)).toBeVisible()
+  await phone.goto(await mailLink(moved, 'Confirm your change of address'))
+  await expect(phone.getByText('Your email address has been changed.')).toBeVisible()
+  await expect(phone.getByText(moved)).toBeVisible()
+
+  await phone.getByLabel('Current password').fill('wrong-password')
+  await phone.getByLabel('New password').fill(PASSWORD)
+  await phone.getByRole('button', { name: 'Change password' }).click()
+  await expect(phone.getByText('Your current password is not right.')).toBeVisible()
+  await phone.getByLabel('Current password').fill('second-horse-10')
+  await phone.getByLabel('New password').fill(PASSWORD)
+  await phone.getByRole('button', { name: 'Change password' }).click()
+  await expect(phone.getByText(/Password changed/)).toBeVisible()
+
+  await phone.getByLabel(/to confirm/).fill(who.name)
+  await phone.getByRole('button', { name: 'Delete my account' }).click()
+  await expect(phone.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+  await phone.goto('#/sign-in')
+  await phone.getByLabel('Email').fill(moved)
+  await phone.getByLabel('Password').fill(PASSWORD)
+  await phone.getByRole('button', { name: 'Sign in' }).click()
+  await expect(phone.getByText('That email and password do not match.')).toBeVisible()
+  await elsewhere.close()
+})
