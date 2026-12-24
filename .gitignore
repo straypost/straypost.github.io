@@ -5,6 +5,7 @@ dist
 .env
 .env.*
 !.env.example
+!.env.seed.example
 # The answer pool must never reach the repository.
 .seed
 supabase/.temp

@@ -62,15 +62,16 @@ export function Sorting({ text }: { text: string }) {
 
 export function Board({ rows, empty }: { rows: BoardRow[]; empty: string }) {
   if (!rows.length) return <p className="empty">{empty}</p>
+  const cards = rows.some((r) => r.scores)
   return (
     <table className="board">
-      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col" className="cards-col">Cards</th><th scope="col">Total</th></tr></thead>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th>{cards && <th scope="col" className="cards-col">Cards</th>}<th scope="col">Total</th></tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.name} className={r.you ? 'you' : undefined}>
             <td>{r.rank}</td>
             <th scope="row">{r.name}{r.you && <span className="you-tag"> (you)</span>}</th>
-            <td className="cards-col">{r.scores?.join(' · ') ?? ''}</td>
+            {cards && <td className="cards-col">{r.scores?.join(' · ')}</td>}
             <td>{num(r.total)}</td>
           </tr>
         ))}

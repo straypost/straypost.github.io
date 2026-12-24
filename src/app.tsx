@@ -41,6 +41,9 @@ export class Boundary extends Component<{ children: ReactNode }, { broke: boolea
 export function App({ message }: { message: string | null }) {
   const online = useOnline()
   const [note, setNote] = useState(message)
+  const route = useRoute()
+  const [firstRoute] = useState(route)
+  useEffect(() => { if (route !== firstRoute) setNote(null) }, [route])
   if (missingConfig.length) {
     return <main className="page"><Notice title="Not set up yet" text={`This copy of the game is missing: ${missingConfig.join(', ')}. The README explains where each value comes from.`} /></main>
   }

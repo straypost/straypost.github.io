@@ -39,4 +39,19 @@ await p.locator('.stack').waitFor()
 await p.waitForTimeout(900)
 await shot('summary', true)
 await p.goto('http://localhost:5173/#/sign-up'); await p.waitForTimeout(300); await shot('sign-up', true)
+// A signed-in player, for settings and the boards
+const who = `Shot ${Math.random().toString(36).slice(2, 7)}`
+const email = `${who.replace(' ', '.').toLowerCase()}@example.com`
+await p.getByLabel('Display name').fill(who); await p.getByLabel('Email').fill(email); await p.getByLabel('Password').fill('correct-horse-9')
+await p.getByRole('button', { name: 'Open account' }).click()
+await p.getByRole('heading', { name: 'Check your inbox' }).waitFor(); await shot('inbox')
+await p.waitForTimeout(800)
+const found = await (await fetch(`http://127.0.0.1:55324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json()
+const mail = await (await fetch(`http://127.0.0.1:55324/api/v1/message/${found.messages[0].ID}`)).json()
+await p.goto(mail.HTML.match(/href="([^"]+)"/)[1].replaceAll('&amp;', '&'))
+await p.getByRole('link', { name: who }).waitFor()
+await p.goto('http://localhost:5173/#/settings'); await p.waitForTimeout(500); await shot('settings', true)
+await p.goto('http://localhost:5173/#/daily'); await p.getByText(/next post arrives/).waitFor(); await shot('daily', true)
+await p.goto('http://localhost:5173/#/chain/aaaaaaaaaa'); await p.getByRole('alert').waitFor(); await shot('not-found')
+if (!phone) { await p.setContent(mail.HTML); await shot('email') }
 await b.close()
