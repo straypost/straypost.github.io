@@ -35,10 +35,11 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - name: Start local Supabase
         # The output lists keys. They are the CLI's local defaults, but there is no reason to log them.
         run: npx supabase start -x studio,realtime,storage-api,imgproxy,logflare,vector,postgres-meta,supavisor > /dev/null
+      # After the stack on purpose: auth needs about 10 seconds before it picks up our email templates.
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:db
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
