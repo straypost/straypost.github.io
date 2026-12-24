@@ -38,8 +38,9 @@ jobs:
       - name: Start local Supabase
         # The output lists keys. They are the CLI's local defaults, but there is no reason to log them.
         run: npx supabase start -x studio,realtime,storage-api,imgproxy,logflare,vector,postgres-meta,supavisor > /dev/null
+      # No --with-deps: GitHub's image already has the system libraries, and apt once hung for 13 minutes.
       # After the stack on purpose: auth needs about 10 seconds before it picks up our email templates.
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: npm run test:db
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7

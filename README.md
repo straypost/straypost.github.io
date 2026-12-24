@@ -50,9 +50,9 @@ The last two need the local Supabase stack. Expected distances and scores come f
    ```sh
    npx supabase login
    npx supabase link --project-ref YOUR_PROJECT_REF
-   npx supabase db push                    # tables and security rules, not the test data
-   npx supabase functions deploy
-   npx supabase secrets set --env-file supabase/functions/.env
+   npx supabase db push --remote           # tables and security rules, not the test data
+   npx supabase functions deploy --remote
+   npx supabase secrets set --remote --env-file supabase/functions/.env
    ```
 
    Create `supabase/functions/.env` first, with one line: `MAPILLARY_TOKEN=` and the client token. The server uses it to check whether a photo is really gone. Without it, broken photos in Daily Post and Chain Letter are never replaced. The file is ignored by git.
@@ -84,7 +84,7 @@ Free GitHub accounts can only use Pages from a **public** repository.
 3. **Settings > Secrets and variables > Actions > Variables**: add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_MAPILLARY_TOKEN`. They are public values that end up in the page.
 4. Push, or run "Test and deploy" by hand. It runs every test before it publishes. This repository is served from the root of `straypost.github.io`. In a repository with another name, the workflow uses `/<repo>/` instead.
 
-Changes to the database or Edge Functions are not deployed by GitHub. Run `npx supabase db push` or `npx supabase functions deploy` yourself.
+Changes to the database or Edge Functions are not deployed by GitHub. Run `npx supabase db push --remote` or `npx supabase functions deploy --remote` yourself. Without `--remote`, `db push` only touches the local database.
 
 ### 5. Google sign-in (optional)
 
@@ -120,6 +120,6 @@ Checked in December 2026.
 | Supabase | Paused after 1 week without activity | Resume it in the dashboard |
 | Supabase | No backups on the free plan | Keep `.seed/locations.jsonl` somewhere safe |
 | GitHub Pages | 100 GB traffic a month, 1 GB site | Soft limits |
-| Mapillary | 10,000 searches and 60,000 image lookups a minute | The seeder makes 8 searches a second |
+| Mapillary | 10,000 searches and 60,000 image lookups a minute | The seeder makes at most 20 searches a second |
 | Brevo | 300 emails a day | Account emails only |
 | OpenFreeMap | No fixed limit | Credit is required and shown on the map |

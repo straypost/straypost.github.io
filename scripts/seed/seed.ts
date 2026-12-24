@@ -14,12 +14,12 @@ const { values: arg } = parseArgs({ options: {
   countries: { type: 'string', default: '50' },
   cap: { type: 'string', default: '40' },
   boxes: { type: 'string', default: '90' },
-  rate: { type: 'string', default: '8' },
+  rate: { type: 'string', default: '20' },
   dir: { type: 'string', default: '.seed' },
 } })
 const [target, wantCountries, cap, perCountry, rate] = [arg.target, arg.countries, arg.cap, arg.boxes, arg.rate].map(Number) as [number, number, number, number, number]
 const PER_BOX = 2
-const WORKERS = 4
+const WORKERS = 12
 
 export interface Location { image_id: string; lat: number; lng: number; country_code: string; country: string; continent: string; captured_at: string | null; kind: Box['kind'] }
 
